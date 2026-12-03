@@ -1,3 +1,4 @@
+use std::hash::Hash;
 use std::str::FromStr;
 use itertools::Itertools;
 
@@ -9,25 +10,25 @@ fn main() {
 }
 
 fn part1(input: &str) -> u32 {
-    input
-        .lines()
-        .map(|line| u32::from_str(line).expect("number"))
-        .counts()
-        .into_iter()
+    count_unique_nums(input)
         .k_largest_by_key(3, |(_, count)| *count)
         .map(|(num,_)| num)
         .product::<u32>()
 }
 
 fn part2(input: &str) -> u32 {
+    count_unique_nums(input)
+        .k_smallest_by_key(3, |(_, count)| *count)
+        .map(|(num,_)| num)
+        .product::<u32>()
+}
+
+fn count_unique_nums(input: &str) -> impl Iterator<Item=(u32, usize)> {
     input
         .lines()
         .map(|line| u32::from_str(line).expect("number"))
         .counts()
         .into_iter()
-        .k_smallest_by_key(3, |(_, count)| *count)
-        .map(|(num,_)| num)
-        .product::<u32>()
 }
 
 #[cfg(test)]
