@@ -12,10 +12,8 @@ fn part1(input: &str) -> u32 {
     input
         .lines()
         .map(|line| u32::from_str(line).expect("number"))
-        .sorted()
-        .chunk_by(|i| *i)
+        .counts()
         .into_iter()
-        .map(|(num, occurrences)| (num, occurrences.count()))
         .k_largest_by_key(3, |(_, count)| *count)
         .map(|(num,_)| num)
         .product::<u32>()
@@ -25,10 +23,8 @@ fn part2(input: &str) -> u32 {
     input
         .lines()
         .map(|line| u32::from_str(line).expect("number"))
-        .sorted()
-        .chunk_by(|i| *i)
+        .counts()
         .into_iter()
-        .map(|(num, occurrences)| (num, occurrences.count()))
         .k_smallest_by_key(3, |(_, count)| *count)
         .map(|(num,_)| num)
         .product::<u32>()
