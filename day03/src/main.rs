@@ -104,7 +104,7 @@ struct OtherCorners {
 
 impl OtherCorners {
     fn all_match<F: Fn(&YX) -> bool>(&self, predicate: F) -> bool {
-        *&[self.bottom_left, self.bottom_right, self.top_right].iter().all(predicate)
+        [self.bottom_left, self.bottom_right, self.top_right].iter().all(predicate)
     }
 }
 
@@ -185,23 +185,22 @@ mod tests {
     fn possible_squares_small_no_rotation() {
         let possible = possible_squares(YX(0, 0), 2, false).collect_vec();
 
-        dbg!(&possible);
         assert_eq!(1, possible.len());
     }
 
     #[test]
     fn possible_squares_end_no_rotation() {
-        let possible = possible_squares(YX(3, 0), 5, false).collect_vec();
+        let possible = possible_squares(YX(3, 0), 5, false)
+            .collect_vec();
 
-        dbg!(&possible);
         assert_eq!(1, possible.len());
     }
 
     #[test]
     fn possible_squares_no_rotation() {
-        let possible = possible_squares(YX(0, 0), 3, false).collect_vec();
+        let possible = possible_squares(YX(0, 0), 3, false)
+            .collect_vec();
 
-        dbg!(&possible);
         assert_eq!(2, possible.len());
     }
 
