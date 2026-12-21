@@ -50,37 +50,38 @@ fn possible_squares(
     origin: YX,
     width: usize,
     allow_rotation: bool,
-) -> Box<dyn Iterator<Item = OtherCorners>> {
+) -> PossibleSquares {
     let (y, x) = (origin.0, origin.1);
 
     let max_offset = width - 1;
     let remaining_w = max_offset - x;
     let remaining_h = max_offset - y;
     match (remaining_h, remaining_w) {
-        (0, _) | (_, 0) => {
-            return Box::new(empty());
-        }
-        (1, _) => {
-            return Box::new(once(square_points(origin, 1, 0)));
-        }
-        _ => {}
-    };
-
-    let mut results: Vec<OtherCorners> = vec![];
-    for w in 1..=min(remaining_w, remaining_h) {
-        results.push(square_points(origin, w, 0));
-    }
-
-    if allow_rotation && remaining_h > 1 {
-        for h in 2..=remaining_h {
-            /* what the fuck */
-            for r in (max(1, h as isize - remaining_w as isize) as usize)..=min(x, h - 1) {
-                results.push(square_points(origin, h, r));
+        (0, _) | (_, 0) => PossibleSquares::Empty,
+        (1, _) => PossibleSquares::One(Some(square_points(origin, 1, 0))),
+        _ => {
+            let mut results = vec![];
+            for w in 1..=min(remaining_w, remaining_h) {
+                results.push(square_points(origin, w, 0));
             }
+
+            if allow_rotation && remaining_h > 1 {
+                for h in 2..=remaining_h {
+                    /*
+                        i forgot how this works fully the second i wrote it. there is a minimum
+                        amount of possible rotation, though, based on how much space there
+                        is to the right. top-right corner x-offset gets closer to the origin
+                        with more rotation
+                    */
+                    for r in (max(1, h as isize - remaining_w as isize) as usize)..=min(x, h - 1) {
+                        results.push(square_points(origin, h, r));
+                    }
+                }
+            }
+
+            PossibleSquares::Multi(results.into_iter())
         }
     }
-
-    Box::new(results.into_iter())
 }
 
 fn square_points(origin: YX, offset: usize, rotation: usize) -> OtherCorners {
@@ -92,6 +93,25 @@ fn square_points(origin: YX, offset: usize, rotation: usize) -> OtherCorners {
         bottom_left: YX(y + offset - rotation, x - rotation),
         bottom_right: YX(y + offset, x + offset - rotation * 2),
         top_right: YX(y + rotation, x + offset - rotation),
+    }
+}
+
+enum PossibleSquares {
+    Empty,
+    One(Option<OtherCorners>),
+    Multi(std::vec::IntoIter<OtherCorners>)
+}
+
+impl Iterator for PossibleSquares {
+    type Item = OtherCorners;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        use PossibleSquares as Ps;
+        match self {
+            Ps::Empty => None,
+            Ps::One(one) => one.take(),
+            Ps::Multi(iter) => iter.next()
+        }
     }
 }
 
