@@ -1,7 +1,6 @@
 use itertools::Itertools;
 use std::cmp::{max, min};
 use std::fmt::{Display, Formatter};
-use std::iter::{empty, once};
 
 const INPUT: &'static [u8] = include_bytes!("../input.txt");
 
@@ -33,9 +32,7 @@ fn count_squares(grid: &[&[u8]], allow_rotation: bool) -> u32 {
         for (x, square) in row.iter().enumerate() {
             let square = *square;
             if square == b'#' {
-                let possible_squares =
-                    possible_squares(YX(y, x), width, allow_rotation).collect_vec();
-                for possible in possible_squares {
+                for possible in possible_squares(YX(y, x), width, allow_rotation) {
                     if possible.all_match(|YX(y, x)| grid[*y][*x] == square) {
                         count = count + 1;
                     }
