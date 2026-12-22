@@ -1,5 +1,5 @@
 use itertools::Itertools;
-use std::cmp::{max, min};
+use std::cmp::min;
 use std::fmt::{Display, Formatter};
 
 const INPUT: &'static [u8] = include_bytes!("../input.txt");
@@ -65,12 +65,14 @@ fn possible_squares(
             if allow_rotation && remaining_h > 1 {
                 for h in 2..=remaining_h {
                     /*
-                        i forgot how this works fully the second i wrote it. there is a minimum
-                        amount of possible rotation, though, based on how much space there
-                        is to the right. top-right corner x-offset gets closer to the origin
+                        minimum amount of possible rotation based on how much space there
+                        is to the right. top-right corner x gets closer to the origin x
                         with more rotation
                     */
-                    for r in (max(1, h as isize - remaining_w as isize) as usize)..=min(x, h - 1) {
+                    let min_rotation = if h > remaining_w { h - remaining_w } else { 1 };
+                    /* h - 1 because we can't rotate by 90 degrees */
+                    let max_rotation = min(x, h - 1);
+                    for r in min_rotation..=max_rotation {
                         results.push(square_points(origin, h, r));
                     }
                 }
