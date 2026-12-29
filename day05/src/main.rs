@@ -1,7 +1,7 @@
-use std::{slice, str};
-use std::collections::HashSet;
-use itertools::Itertools;
 use crate::Command::{Append, Backspace, Divide, Multiply, Octal, Replace};
+use itertools::Itertools;
+use std::collections::HashSet;
+use std::{slice, str};
 
 const INPUT: &'static str = include_str!("../input.txt");
 
@@ -14,29 +14,57 @@ fn part1(input: &str) -> u32 {
     let available = parse_commands(input);
 
     let mut numbers = HashSet::<u32>::new();
-    for a in apply_all_commands(0, &available) {
-        numbers.insert(a);
-        for b in  apply_all_commands(a, &available) {
-            numbers.insert(b);
-            for c in apply_all_commands(b, &available) {
-                numbers.insert(c);
-            }
-        }
-    }
-
+    add_reachable_numbers(&mut numbers, 0, &available, 3);
 
     numbers.iter().sum()
 }
 
+
+fn part2(input: &str) -> u32 {
+    let available = parse_commands(input);
+
+    let mut numbers = HashSet::<u32>::new();
+    add_reachable_numbers_no_limit(&mut numbers, 0, &available);
+
+    numbers.iter().sum()
+}
+
+
+fn add_reachable_numbers(
+    numbers: &mut HashSet<u32>,
+    current_display: u32,
+    commands: &[Command],
+    limit: u32,
+) {
+    if limit == 0 { return; }
+    for next in apply_all_commands(current_display, commands) {
+        numbers.insert(next);
+        add_reachable_numbers(numbers, next, commands, limit - 1);
+    }
+}
+
+fn add_reachable_numbers_no_limit(
+    numbers: &mut HashSet<u32>,
+    current_display: u32,
+    commands: &[Command],
+) {
+    for next in apply_all_commands(current_display, commands) {
+        if next == current_display {
+            eprintln!("skip");
+            continue;
+        }
+
+        numbers.insert(next);
+        add_reachable_numbers_no_limit(numbers, next, commands);
+    }
+}
+
 fn apply_all_commands(start_value: u32, available: &[Command]) -> impl Iterator<Item = u32> {
-    available.iter()
+    available
+        .iter()
         .map(|c| apply(start_value, c))
         .collect_vec()
         .into_iter()
-}
-
-fn part2(_input: &str) -> u32 {
-    0
 }
 
 fn parse_commands(input: &str) -> Vec<Command> {
@@ -53,10 +81,7 @@ enum Command {
     Append(u8),
     Multiply(u8),
     Divide(u8),
-    Replace {
-        from: u8,
-        to: u8,
-    },
+    Replace { from: u8, to: u8 },
     Octal,
     Backspace,
 }
@@ -67,17 +92,20 @@ impl From<&[u8]> for Command {
             [b'[', value, b']'] => Append(*value),
             [b'[', b'*', value, b']'] => Multiply(*value),
             [b'[', b'/', value, b']'] => Divide(*value),
-            [b'[', from, b'-', b'>', to, b']'] => Replace {from: *from, to: *to},
+            [b'[', from, b'-', b'>', to, b']'] => Replace {
+                from: *from,
+                to: *to,
+            },
             b"[oct]" => Octal,
             b"[bksp]" => Backspace,
-            _ => panic!("unexpected token {value:?}")
+            _ => panic!("unexpected token {value:?}"),
         }
     }
 }
 
 fn apply(display: u32, command: &Command) -> u32 {
     use Command as C;
-    match command {
+    let new_val = match command {
         C::Append(digit) => {
             let mut d = display.to_string();
             d.push(*digit as char);
@@ -91,14 +119,20 @@ fn apply(display: u32, command: &Command) -> u32 {
             d = d.replace(*from as char, to);
             d.parse().unwrap()
         }
-        C::Octal => {
-            format!("{:o}", display).parse().expect("octal rep is parsable as base 10")
-        }
+        C::Octal => format!("{:o}", display)
+            .parse()
+            .expect("octal rep is parsable as base 10"),
         C::Backspace => {
             let mut d = display.to_string();
-            let _  = d.pop();
+            let _ = d.pop();
             d.parse().unwrap_or(0)
         }
+    };
+    /* limit to 4 digits */
+    if new_val <= 9999 {
+        new_val
+    } else {
+        display
     }
 }
 
@@ -112,20 +146,23 @@ mod tests {
 
     #[test]
     fn part1() {
-        let cases = &[
-            ("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268),
-        ];
+        let cases = &[("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268)];
 
-        assert_equal(cases.map(|(tc, _)| super::part1(tc)),
-                     cases.map(|(_, expected)| expected))
+        assert_equal(
+            cases.map(|(tc, _)| super::part1(tc)),
+            cases.map(|(_, expected)| expected),
+        )
     }
 
     #[test]
     fn part2() {
         let cases = &[
+            ("[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647)
         ];
 
-        assert_equal(cases.map(|(tc, _)| super::part2(tc)),
-                     cases.map(|(_, expected)| expected))
+        assert_equal(
+            cases.map(|(tc, _)| super::part2(tc)),
+            cases.map(|(_, expected)| expected),
+        )
     }
 }
