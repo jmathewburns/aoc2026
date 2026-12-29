@@ -32,11 +32,8 @@ fn part2(input: &str) -> u32 {
         let iter = numbers.iter().copied().collect_vec();
         for number in iter {
             for new_number in apply_all_commands(number, &available) {
-                if number != new_number {
-                    let added = numbers.insert(new_number);
-                    if added {
-                        changed = true;
-                    }
+                if numbers.insert(new_number) {
+                    changed = true;
                 }
             }
         }
