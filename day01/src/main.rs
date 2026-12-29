@@ -1,7 +1,7 @@
 use std::str::FromStr;
 use itertools::Itertools;
 
-const INPUT: &'static str = include_str!("../input.txt");
+const INPUT: &str = include_str!("../input.txt");
 
 fn main() {
     dbg!(part1(INPUT));

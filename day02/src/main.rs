@@ -1,6 +1,6 @@
 use itertools::Itertools;
 
-const INPUT: &'static str = include_str!("../input.txt");
+const INPUT: &str = include_str!("../input.txt");
 const WAYPOINTS_COUNT: i32 = 6;
 
 fn main() {
@@ -28,7 +28,7 @@ fn total_distance(waypoints: impl IntoIterator<Item = char>) -> i32 {
     for waypoint in waypoints {
         let current = total % WAYPOINTS_COUNT;
         let diff = distance(current, seq_index(waypoint));
-        total = total + diff;
+        total += diff;
     }
 
     total

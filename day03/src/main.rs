@@ -2,10 +2,10 @@ use itertools::Itertools;
 use std::cmp::min;
 use std::fmt::{Display, Formatter};
 
-const INPUT: &'static [u8] = include_bytes!("../input.txt");
+const INPUT: &[u8] = include_bytes!("../input.txt");
 
 fn main() {
-    let input = INPUT.strip_suffix(&[b'\n']).unwrap();
+    let input = INPUT.strip_suffix(b"\n").unwrap();
 
     dbg!(part1(input));
     dbg!(part2(input));
@@ -34,7 +34,7 @@ fn count_squares(grid: &[&[u8]], allow_rotation: bool) -> u32 {
             if square == b'#' {
                 for possible in possible_squares(YX(y, x), width, allow_rotation) {
                     if possible.all_match(|YX(y, x)| grid[*y][*x] == square) {
-                        count = count + 1;
+                        count += 1;
                     }
                 }
             }

@@ -3,7 +3,7 @@ use itertools::Itertools;
 use std::collections::HashSet;
 use std::{slice, str};
 
-const INPUT: &'static str = include_str!("../input.txt");
+const INPUT: &str = include_str!("../input.txt");
 
 fn main() {
     dbg!(part1(INPUT));

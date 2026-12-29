@@ -1,6 +1,5 @@
-use itertools::Itertools;
 
-const INPUT: &'static str = include_str!("../input.txt");
+const INPUT: &str = include_str!("../input.txt");
 
 fn main() {
     dbg!(part1(INPUT));
@@ -14,11 +13,11 @@ fn part1(input: &str) -> u32 {
         .sum()
 }
 
-fn min_instructions(barcode: &[u8]) -> u32 {
+fn min_instructions(_barcode: &[u8]) -> u32 {
     todo!()
 }
 
-fn part2(input: &str) -> u32 {
+fn part2(_input: &str) -> u32 {
     todo!()
 }
 
