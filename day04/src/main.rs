@@ -22,6 +22,12 @@ mod tests {
     #[test]
     fn part1() {
         let cases = &[
+            ("rgbrgbrgbr", 3),
+            ("?rv", 2),
+            ("o??v???y", 5),
+            ("??bg?v??", 4),
+            ("??b?????", 1),
+            ("???", 1),
         ];
 
         assert_equal(cases.map(|(tc, _)| super::part1(tc)),
