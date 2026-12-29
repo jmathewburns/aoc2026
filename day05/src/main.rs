@@ -24,7 +24,28 @@ fn part2(input: &str) -> u32 {
     let available = parse_commands(input);
 
     let mut numbers = HashSet::<u32>::new();
-    add_reachable_numbers_no_limit(&mut numbers, 0, &available);
+    numbers.insert(0);
+
+    let mut changed;
+    loop {
+        changed = false;
+
+        let iter = numbers.iter().copied().collect_vec();
+        for number in iter {
+            for new_number in apply_all_commands(number, &available) {
+                if number != new_number {
+                    let added =numbers.insert(new_number);
+                    if added {
+                        changed = true;
+                    }
+                }
+            }
+        }
+
+        if changed == false {
+            break;
+        }
+    }
 
     numbers.iter().sum()
 }
@@ -32,30 +53,19 @@ fn part2(input: &str) -> u32 {
 
 fn add_reachable_numbers(
     numbers: &mut HashSet<u32>,
-    current_display: u32,
+    current: u32,
     commands: &[Command],
-    limit: u32,
+    limit: i32,
 ) {
     if limit == 0 { return; }
-    for next in apply_all_commands(current_display, commands) {
-        numbers.insert(next);
-        add_reachable_numbers(numbers, next, commands, limit - 1);
-    }
-}
-
-fn add_reachable_numbers_no_limit(
-    numbers: &mut HashSet<u32>,
-    current_display: u32,
-    commands: &[Command],
-) {
-    for next in apply_all_commands(current_display, commands) {
-        if next == current_display {
-            eprintln!("skip");
+    for next in apply_all_commands(current, commands) {
+        if next == current {
+            /* no effect, no point in continuing down this road */
             continue;
         }
 
         numbers.insert(next);
-        add_reachable_numbers_no_limit(numbers, next, commands);
+        add_reachable_numbers(numbers, next, commands, limit.checked_sub(1).unwrap_or(-1));
     }
 }
 
@@ -103,27 +113,27 @@ impl From<&[u8]> for Command {
     }
 }
 
-fn apply(display: u32, command: &Command) -> u32 {
+fn apply(current: u32, command: &Command) -> u32 {
     use Command as C;
     let new_val = match command {
         C::Append(digit) => {
-            let mut d = display.to_string();
+            let mut d = current.to_string();
             d.push(*digit as char);
             d.parse().unwrap()
         }
-        C::Multiply(digit) => display * parse_digit(digit),
-        C::Divide(digit) => display / parse_digit(digit),
+        C::Multiply(digit) => current * parse_digit(digit),
+        C::Divide(digit) => current / parse_digit(digit),
         C::Replace { from, to } => {
-            let mut d = display.to_string();
+            let mut d = current.to_string();
             let to = str::from_utf8(slice::from_ref(to)).expect("utf8");
             d = d.replace(*from as char, to);
             d.parse().unwrap()
         }
-        C::Octal => format!("{:o}", display)
+        C::Octal => format!("{:o}", current)
             .parse()
             .expect("octal rep is parsable as base 10"),
         C::Backspace => {
-            let mut d = display.to_string();
+            let mut d = current.to_string();
             let _ = d.pop();
             d.parse().unwrap_or(0)
         }
@@ -132,7 +142,7 @@ fn apply(display: u32, command: &Command) -> u32 {
     if new_val <= 9999 {
         new_val
     } else {
-        display
+        current
     }
 }
 
