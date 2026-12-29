@@ -8,11 +8,18 @@ fn main() {
 }
 
 fn part1(input: &str) -> u32 {
-    0
+    input
+        .lines()
+        .map(|barcode| min_instructions(barcode.trim().as_bytes()))
+        .sum()
+}
+
+fn min_instructions(barcode: &[u8]) -> u32 {
+    todo!()
 }
 
 fn part2(input: &str) -> u32 {
-    0
+    todo!()
 }
 
 #[cfg(test)]
