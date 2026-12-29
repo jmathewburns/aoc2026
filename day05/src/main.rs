@@ -19,7 +19,6 @@ fn part1(input: &str) -> u32 {
     numbers.iter().sum()
 }
 
-
 fn part2(input: &str) -> u32 {
     let available = parse_commands(input);
 
@@ -34,7 +33,7 @@ fn part2(input: &str) -> u32 {
         for number in iter {
             for new_number in apply_all_commands(number, &available) {
                 if number != new_number {
-                    let added =numbers.insert(new_number);
+                    let added = numbers.insert(new_number);
                     if added {
                         changed = true;
                     }
@@ -50,14 +49,15 @@ fn part2(input: &str) -> u32 {
     numbers.iter().sum()
 }
 
-
 fn add_reachable_numbers(
     numbers: &mut HashSet<u32>,
     current: u32,
     commands: &[Command],
     limit: i32,
 ) {
-    if limit == 0 { return; }
+    if limit == 0 {
+        return;
+    }
     for next in apply_all_commands(current, commands) {
         if next == current {
             /* no effect, no point in continuing down this road */
@@ -139,11 +139,7 @@ fn apply(current: u32, command: &Command) -> u32 {
         }
     };
     /* limit to 4 digits */
-    if new_val <= 9999 {
-        new_val
-    } else {
-        current
-    }
+    if new_val <= 9999 { new_val } else { current }
 }
 
 fn parse_digit(digit: &u8) -> u32 {
@@ -166,9 +162,7 @@ mod tests {
 
     #[test]
     fn part2() {
-        let cases = &[
-            ("[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647)
-        ];
+        let cases = &[("[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647)];
 
         assert_equal(
             cases.map(|(tc, _)| super::part2(tc)),
